@@ -8,7 +8,7 @@
 <script src="/socket.io/socket.io.js"></script><script>
 let socket=null,me=null;
 async function api(url,opts={}){const r=await fetch(url,{headers:{'Content-Type':'application/json'},...opts});const d=await r.json();if(!r.ok)throw Error(d.error||'حدث خطأ');return d}
-async function auth(mode){try{const d=await api('/api/'+mode,{method:'POST',body:JSON.stringify({username:username.value,password:password.value})});me=d.user;start()}catch(e){authError.textContent=e.message}}
+async function handleAuth(mode){try{const d=await api('/api/'+mode,{method:'POST',body:JSON.stringify({username:username.value,password:password.value})});me=d.user;start()}catch(e){authError.textContent=e.message}}
 async function start(){auth.classList.add('hidden');chat.classList.remove('hidden');welcome.textContent='مرحباً '+me.username;if(me.role==='admin')admin.classList.remove('hidden');socket=io();socket.on('connect',()=>{socket.emit('join',room.value);loadRoom()});socket.on('message',m=>{if(m.room===room.value)addMessage(m)});socket.on('online',u=>online.textContent='المتصلون الآن: '+(u.join(', ')||'لا يوجد'));socket.on('connect_error',e=>alert(e.message));}
 async function loadRoom(){if(socket)socket.emit('join',room.value);try{const d=await api('/api/messages?room='+encodeURIComponent(room.value));messages.innerHTML='';d.messages.forEach(addMessage)}catch(e){}}
 function addMessage(m){const div=document.createElement('div');div.className='msg';const b=document.createElement('b');b.textContent=m.username+' ';const s=document.createElement('span');s.className='muted';s.textContent=m.created_at;const p=document.createElement('div');p.textContent=m.body;div.append(b,s,p);messages.append(div);messages.scrollTop=messages.scrollHeight}
